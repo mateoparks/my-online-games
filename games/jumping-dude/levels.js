@@ -48,6 +48,10 @@ const LEVELS = (() => {
   // Same, but only while the dude is off the ground.
   const inAir = x => ({ zone: [x, -400, 2, 690] });
   const WALL_SPEED = 125;
+  // Fake Out: the line he crosses on the way back left, and how long "stairs." waits, then falls.
+  const STAIRS_CUE = { zone: [700, -400, 2, 1200], signal: 'far-right' };
+  const STAIRS_DELAY = 0.75;
+  const STAIRS_FALL = 0.4;
   const crumble = (delay = 0.1) => ({ on: 'stand', do: 'fall', delay });
   const dropBlock = (x, triggerX) => solid(x, 56, 40, 40, {
     look: 'block',
@@ -210,12 +214,15 @@ const LEVELS = (() => {
         solid(560, 110, 120, 16),
         door(620, 110),
         door(740, G, { fake: true }),
-        word('Trust', [{ on: { zone: [560, 0, 120, 400] }, do: 'move', to: [170, 326], time: 0.55, arc: 30, say: 'Fine. Have some stairs.' }]),
-        word('me,', [{ on: { zone: [560, 0, 120, 400] }, do: 'move', to: [262, 288], time: 0.55, arc: 30, delay: 0.1 }]),
-        word('there', [{ on: { zone: [560, 0, 120, 400] }, do: 'move', to: [326, 250], time: 0.55, arc: 30, delay: 0.2 }]),
-        word('are', [{ on: { zone: [560, 0, 120, 400] }, do: 'move', to: [414, 212], time: 0.55, arc: 30, delay: 0.3 }]),
-        word('no', [{ on: { zone: [560, 0, 120, 400] }, do: 'move', to: [478, 176], time: 0.55, arc: 30, delay: 0.4 }]),
-        word('stairs.', [{ on: { zone: [560, 0, 120, 400] }, do: 'move', to: [596, G], time: 0.4, ease: 'in', delay: 0.75 }])
+        // Nothing happens until he has been all the way right, past the fake
+        // door, and comes back. Then the words drop as he nears where "stairs." lands.
+        zone([{ on: { zone: [782, 0, 18, 400] }, do: 'none', emit: 'far-right', say: 'Nothing over here. Told you.' }]),
+        word('Trust', [{ on: STAIRS_CUE, do: 'move', to: [170, 326], time: 0.55, arc: 30, say: 'Fine. Have some stairs.' }]),
+        word('me,', [{ on: STAIRS_CUE, do: 'move', to: [262, 288], time: 0.55, arc: 30, delay: 0.1 }]),
+        word('there', [{ on: STAIRS_CUE, do: 'move', to: [326, 250], time: 0.55, arc: 30, delay: 0.2 }]),
+        word('are', [{ on: STAIRS_CUE, do: 'move', to: [414, 212], time: 0.55, arc: 30, delay: 0.3 }]),
+        word('no', [{ on: STAIRS_CUE, do: 'move', to: [478, 176], time: 0.55, arc: 30, delay: 0.4 }]),
+        word('stairs.', [{ on: STAIRS_CUE, do: 'move', to: [596, G], time: STAIRS_FALL, ease: 'in', delay: STAIRS_DELAY }])
       ]
     },
     {

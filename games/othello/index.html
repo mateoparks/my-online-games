@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9f7ed">
+  <title>Othello | Arcade Current</title>
+  <script src="../../assets/theme.js"></script>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="game.css">
+</head>
+<body class="game-page">
+  <header class="site-header game-header">
+    <a class="back" href="../../index.html">&larr; All games</a>
+    <a class="brand" href="../../index.html">Arcade Current</a>
+    <button class="theme-toggle" type="button" aria-label="Switch color theme">
+      <span class="theme-icon" aria-hidden="true">☀</span>
+      <span class="theme-icon" aria-hidden="true">☾</span>
+      <span class="theme-thumb" aria-hidden="true"></span>
+    </button>
+  </header>
+  <main>
+    <p class="eyebrow">Outflank, flip, take over</p>
+    <h1>Othello</h1>
+    <p class="subtitle">also known as Reversi</p>
+
+    <div class="setup">
+      <div class="segmented" role="radiogroup" aria-label="Opponent">
+        <label><input type="radio" name="mode" value="computer"> <span>vs Computer</span></label>
+        <label><input type="radio" name="mode" value="friend"> <span>2 Players</span></label>
+      </div>
+      <div id="computer-options" class="computer-options">
+        <span class="option"><label for="difficulty">Computer</label>
+        <select id="difficulty">
+          <option value="beginner">Beginner</option>
+          <option value="moderate">Moderate</option>
+          <option value="advanced">Advanced</option>
+        </select></span>
+        <span class="option"><label for="side">You play</label>
+        <select id="side">
+          <option value="black">Black (first)</option>
+          <option value="white">White (second)</option>
+        </select></span>
+      </div>
+    </div>
+
+    <div class="scoreboard">
+      <div id="score-black" class="score black"><span class="score-disc" aria-hidden="true"></span><span id="name-black" class="score-name">Black</span><strong id="count-black">2</strong></div>
+      <div id="score-white" class="score white"><span class="score-disc" aria-hidden="true"></span><span id="name-white" class="score-name">White</span><strong id="count-white">2</strong></div>
+    </div>
+
+    <p id="status" aria-live="polite"></p>
+    <div id="board" role="group" aria-label="Othello board"></div>
+
+    <div class="controls">
+      <label class="hint-toggle"><input id="hints" type="checkbox" checked> Show moves</label>
+      <button id="undo" class="secondary-button" type="button">Undo</button>
+      <button id="reset" class="primary-button" type="button">New game</button>
+    </div>
+    <p class="help">Tap or click a square, or use the arrow keys and press Enter. Trap your opponent's discs between yours to flip them. Most discs at the end wins.</p>
+  </main>
+  <script src="rules.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

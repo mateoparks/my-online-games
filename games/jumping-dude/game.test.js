@@ -265,11 +265,14 @@ const SOLUTIONS = [
     yield* go(735);
     yield* wait(0.2);
   },
-  // 9. Fake Out: make the words fall, dodge "stairs.", climb the rest.
+  // 9. Fake Out: hop the fake door to the right wall, hop back, keep moving
+  // so "stairs." misses, then climb the words.
   function* () {
-    yield* go(568);
-    yield* hold('left', 0.4);
-    yield* wait(1.4);
+    yield* jumpFrom(715, 'right');
+    yield* go(790);
+    yield* jump('left');
+    yield* go(500);
+    yield* wait(1.2);
     yield* go(250);
     yield* jump('left', { to: 203 });
     yield* jump('right', { to: 282 });
@@ -1176,6 +1179,29 @@ check('level 10: the floor past the fallen block holds on the way out but drops 
   });
   assert.strictEqual(result.mode, 'dead', JSON.stringify(result));
   assert.ok(trapdoor().motion || trapdoor().gone, 'the floor never dropped');
+});
+
+check('Fake Out: the words only fall after the far right, on the way back', () => {
+  const index = game.LEVELS.findIndex(def => def.name === 'Fake Out');
+  const stairs = () => thing(t => t.look === 'words' && t.text === 'stairs.');
+  const resting = () => thing(t => t.look === 'words' && t.text === 'Trust').y;
+
+  let result = play(index, function* () { yield* go(620); yield* wait(2.5); });
+  assert.strictEqual(result.mode, 'play', 'standing under the platform first is safe');
+  assert.ok(!stairs().motion && stairs().y < 60, 'the words fell before the far-right visit');
+
+  let homeY;
+  result = play(index, function* () {
+    homeY = resting();
+    yield* jumpFrom(715, 'right');
+    yield* go(790);
+    yield* wait(1.5);
+    assert.ok(!stairs().motion && resting() === homeY, 'the words fell while he was at the far right');
+    yield* jump('left');
+    yield* wait(2);
+  });
+  assert.strictEqual(result.mode, 'dead', 'stopping where "stairs." lands should be fatal');
+  assert.match(result.message, /instructions|fine print/);
 });
 
 if (failures) {
