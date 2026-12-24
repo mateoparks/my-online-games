@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9f7ed">
+  <title>Fleet Strike | Arcade Current</title>
+  <script src="../../assets/theme.js"></script>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="game.css">
+</head>
+<body class="game-page fleet-strike">
+  <header class="site-header game-header">
+    <a class="back" href="../../index.html">&larr; All games</a>
+    <a class="brand" href="../../index.html">Arcade Current</a>
+    <div class="header-tools">
+      <button id="settings-button" class="icon-button" type="button" aria-label="Settings" title="Settings">⚙</button>
+      <button class="theme-toggle" type="button" aria-label="Switch color theme">
+        <span class="theme-icon" aria-hidden="true">☀</span>
+        <span class="theme-icon" aria-hidden="true">☾</span>
+        <span class="theme-thumb" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="fs-main">
+    <p class="eyebrow">Hide your fleet. Find theirs.</p>
+    <h1>Fleet Strike</h1>
+
+    <!-- Menu and lobby -->
+    <section id="screen-menu" class="screen">
+      <div class="panel setup-panel">
+        <div class="segmented" role="radiogroup" aria-label="Opponent">
+          <label><input type="radio" name="opponent" value="computer" checked> <span>vs Computer</span></label>
+          <label><input type="radio" name="opponent" value="online"> <span>vs Friend online</span></label>
+        </div>
+
+        <div id="computer-setup" class="setup-row">
+          <label class="field" for="level">Computer
+            <select id="level">
+              <option value="easy">Easy: Ensign Bloop</option>
+              <option value="normal">Normal: Captain Barnacle</option>
+              <option value="hard">Hard: Admiral Kraken</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="online-setup" class="online-setup" hidden>
+          <label class="field" for="player-name">Your name
+            <input id="player-name" maxlength="16" autocomplete="nickname" placeholder="Captain">
+          </label>
+          <div class="online-actions">
+            <button id="host-game" class="primary-button" type="button">Host a game</button>
+            <span class="or">or</span>
+            <input id="join-code" class="code-input" maxlength="4" placeholder="CODE" aria-label="Room code" autocomplete="off">
+            <button id="join-game" class="secondary-button" type="button">Join</button>
+            <button id="leave-room" class="secondary-button" type="button" hidden>Leave room</button>
+          </div>
+          <p id="room-code" class="room-code" hidden></p>
+          <p id="online-status" class="online-status" aria-live="polite">Host a game and share the code, or type a friend's code to join. The host picks the rules.</p>
+        </div>
+
+        <fieldset id="rules-setup" class="rules-setup">
+          <legend>Rules</legend>
+          <label class="field" for="fleet">Fleet
+            <select id="fleet">
+              <option value="classic">Classic (5 ships)</option>
+              <option value="six">6 ships (+ Leviathan)</option>
+            </select>
+          </label>
+          <label class="field" for="grid-size">Grid
+            <select id="grid-size"></select>
+          </label>
+          <label class="field" for="fire-mode">Firing
+            <select id="fire-mode">
+              <option value="repeat">Repeat turn after a hit</option>
+              <option value="single">One shot per turn</option>
+              <option value="salvo">Simultaneous fire</option>
+            </select>
+          </label>
+          <p id="mode-help" class="mode-help"></p>
+        </fieldset>
+
+        <p class="start-row">
+          <button id="start-game" class="primary-button big-button" type="button">Place your ships</button>
+        </p>
+      </div>
+    </section>
+
+    <!-- Ship placement -->
+    <section id="screen-place" class="screen" hidden>
+      <p id="place-rules" class="rules-summary"></p>
+      <div class="place-layout">
+        <div class="board-frame">
+          <div id="place-board" class="board" role="grid" aria-label="Your waters: place your ships"></div>
+        </div>
+        <div class="panel dock-panel">
+          <h2>Your fleet</h2>
+          <ul id="dock" class="dock"></ul>
+          <div class="dock-tools">
+            <button id="rotate-ship" class="secondary-button" type="button" title="Rotate (R or right-click)">⟳ Rotate <kbd>R</kbd></button>
+            <button id="flip-ship" class="secondary-button" type="button" title="Flip (F)">⇋ Flip <kbd>F</kbd></button>
+            <button id="random-fleet" class="secondary-button" type="button">🎲 Randomize</button>
+            <button id="clear-fleet" class="secondary-button" type="button">Clear</button>
+          </div>
+          <p class="help">Click a ship to pick it up, then click the water to drop it. Click a placed ship to move it. Arrow keys and Enter work too. <kbd>Esc</kbd> puts it back.</p>
+        </div>
+      </div>
+      <p class="action-row">
+        <button id="ready" class="primary-button big-button" type="button" disabled>Ready!</button>
+        <button id="place-leave" class="secondary-button" type="button">Back</button>
+      </p>
+      <p id="place-status" class="status-line" aria-live="polite"></p>
+    </section>
+
+    <!-- Battle -->
+    <section id="screen-battle" class="screen" hidden>
+      <p id="status" class="status-line big-status" aria-live="polite"></p>
+      <div class="battle-layout">
+        <div class="side enemy-side">
+          <h2 id="enemy-title" class="side-title">Enemy waters</h2>
+          <div class="board-frame target-frame">
+            <div id="enemy-board" class="board" role="grid" aria-label="Enemy waters"></div>
+          </div>
+          <ul id="enemy-fleet" class="fleet-list" aria-label="Enemy fleet"></ul>
+        </div>
+        <div class="side my-side">
+          <h2 id="my-title" class="side-title">Your fleet</h2>
+          <div class="board-frame">
+            <div id="my-board" class="board" role="grid" aria-label="Your fleet"></div>
+          </div>
+          <ul id="my-fleet" class="fleet-list" aria-label="Your fleet"></ul>
+        </div>
+      </div>
+      <div id="volley-bar" class="volley-bar" hidden>
+        <span id="volley-count" class="volley-count"></span>
+        <button id="fire-volley" class="primary-button big-button" type="button" disabled>🔥 Fire!</button>
+        <button id="clear-volley" class="secondary-button" type="button">Clear aim</button>
+      </div>
+      <div id="emoji-bar" class="emoji-bar" role="group" aria-label="Send a reaction" hidden></div>
+      <div id="game-over" class="panel game-over" hidden>
+        <h2 id="over-title"></h2>
+        <p id="over-detail"></p>
+        <p class="action-row">
+          <button id="watch-replay" class="primary-button" type="button">▶ Watch the replay</button>
+          <button id="rematch" class="primary-button" type="button">Rematch</button>
+          <button id="to-menu" class="secondary-button" type="button">Main menu</button>
+        </p>
+        <p id="rematch-status" class="status-line" aria-live="polite"></p>
+      </div>
+      <p class="action-row"><button id="battle-leave" class="secondary-button" type="button">Leave game</button></p>
+    </section>
+
+    <!-- Replay -->
+    <section id="screen-replay" class="screen" hidden>
+      <p id="replay-label" class="status-line big-status" aria-live="polite"></p>
+      <div class="battle-layout">
+        <div class="side">
+          <h2 id="replay-title-0" class="side-title"></h2>
+          <div class="board-frame"><div id="replay-board-0" class="board" aria-label="Your fleet in the replay"></div></div>
+        </div>
+        <div class="side">
+          <h2 id="replay-title-1" class="side-title"></h2>
+          <div class="board-frame"><div id="replay-board-1" class="board" aria-label="Opponent's fleet in the replay"></div></div>
+        </div>
+      </div>
+      <div class="panel replay-controls">
+        <button id="replay-start" class="icon-button" type="button" aria-label="First turn" title="First turn (Home)">⏮</button>
+        <button id="replay-back" class="icon-button" type="button" aria-label="Previous turn" title="Previous turn (←)">◀</button>
+        <button id="replay-play" class="icon-button play-button" type="button" aria-label="Play" title="Play / pause (Space)">▶</button>
+        <button id="replay-next" class="icon-button" type="button" aria-label="Next turn" title="Next turn (→)">▶︎|</button>
+        <button id="replay-end" class="icon-button" type="button" aria-label="Last turn" title="Last turn (End)">⏭</button>
+        <input id="replay-slider" type="range" min="0" max="0" value="0" aria-label="Replay position">
+      </div>
+      <p class="action-row"><button id="replay-close" class="secondary-button" type="button">Back to results</button></p>
+    </section>
+  </main>
+
+  <dialog id="settings-dialog" class="settings-dialog">
+    <form method="dialog">
+      <h2>Settings</h2>
+      <label class="setting"><input id="sound-on" type="checkbox"> Sound effects</label>
+      <label class="setting" for="volume">Volume <input id="volume" type="range" min="0" max="100" step="5"></label>
+      <label class="setting" for="anim-speed">Animations
+        <select id="anim-speed">
+          <option value="normal">Normal</option>
+          <option value="fast">Fast</option>
+          <option value="off">Off</option>
+        </select>
+      </label>
+      <p class="action-row"><button class="primary-button" value="close">Done</button></p>
+    </form>
+  </dialog>
+
+  <canvas id="fx" class="fx-layer" aria-hidden="true"></canvas>
+
+  <script src="../../assets/vendor/peerjs.min.js"></script>
+  <script src="rules.js"></script>
+  <script src="sound.js"></script>
+  <script src="net.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
